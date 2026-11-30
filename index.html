@@ -2940,7 +2940,7 @@
         if (isHidden(x.rec.key)) return false;
         if (currentUser && currentUser.role !== "admin") {
           var invStr = String((x.rec.state && x.rec.state.investor) || x.rec.investor || "");
-          var invNames = invStr.split(/[、,，\s]+/).map(function(s) { return s.trim(); }).filter(Boolean);
+          var invNames = invStr.split(/[、,，]+/).map(function(s) { return s.trim(); }).filter(Boolean);
           return invNames.some(function(n) { return n === currentUser.name; });
         }
         return true;
