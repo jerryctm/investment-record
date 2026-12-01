@@ -2359,7 +2359,7 @@
             var invInterests = (st.investorInterests && st.investorInterests[inv]) || [];
             var invShares = (st.investorShares && st.investorShares[inv]) || [];
             var invPosts = (st.investorPosts && st.investorPosts[inv]) || [];
-            var interestVal = invInterests[pi] || p.interest || "";
+            var interestVal = (invInterests[pi] !== undefined && invInterests[pi] !== null && invInterests[pi] !== "") ? invInterests[pi] : (p.interest || "");
             var interestNum = Number(String(interestVal).replace(/,/g, "")) || 0;
             var share = invShares[pi] || "";
             var shareNum = Number(String(share).replace(/,/g, "")) || 0;
@@ -2370,7 +2370,7 @@
               '<td class="input-cell">' + (editing ? '<input class="detail-edit" id="dp-' + inv.replace(/\s/g,"") + '-' + pi + '-start" data-field="period.' + pi + '.start" value="' + esc(p.start) + '"><button type="button" class="detail-cal" data-dp="dp-' + inv.replace(/\s/g,"") + '-' + pi + '-start">📅</button>' : (p.start || "")) + '</td>' +
               '<td class="input-cell">' + (editing ? '<input class="detail-edit" id="dp-' + inv.replace(/\s/g,"") + '-' + pi + '-end" data-field="period.' + pi + '.end" value="' + esc(p.end) + '"><button type="button" class="detail-cal" data-dp="dp-' + inv.replace(/\s/g,"") + '-' + pi + '-end">📅</button>' : (p.end || "")) + '</td>' +
               '<td class="input-cell">' + (editing ? '<input class="detail-edit" id="dp-' + inv.replace(/\s/g,"") + '-' + pi + '-coupon" data-field="period.' + pi + '.coupon" value="' + esc(p.couponDate) + '"><button type="button" class="detail-cal" data-dp="dp-' + inv.replace(/\s/g,"") + '-' + pi + '-coupon">📅</button>' : (p.couponDate || "")) + '</td>' +
-              '<td class="input-cell mid">' + (editing ? '<input class="detail-edit" data-field="period.' + pi + '.interest" data-investor="' + esc(inv) + '" value="' + esc(interestNum || "") + '">' : (interestNum ? interestNum.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}) : "")) + '</td>' +
+              '<td class="input-cell mid">' + (editing ? '<input class="detail-edit" data-field="period.' + pi + '.interest" data-investor="' + esc(inv) + '" value="' + esc(interestNum === 0 ? "0" : (interestNum || "")) + '">' : (interestNum ? interestNum.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}) : "")) + '</td>' +
               '<td class="input-cell">' + (editing ? '<input class="detail-edit" id="dp-' + inv.replace(/\s/g,"") + '-' + pi + '-post" data-field="period.' + pi + '.post" data-investor="' + esc(inv) + '" value="' + esc(postDate) + '"><button type="button" class="detail-cal" data-dp="dp-' + inv.replace(/\s/g,"") + '-' + pi + '-post">📅</button>' : (postDate || "")) + '</td>' +
               '<td class="input-cell mid">' + (editing ? '<input class="detail-edit" data-field="period.' + pi + '.share" data-investor="' + esc(inv) + '" value="' + esc(share) + '" placeholder="0">' : (shareNum ? shareNum.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}) : "")) + '</td></tr>';
           });
