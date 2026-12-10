@@ -1035,7 +1035,7 @@
           el.disabled = true;
         });
         document.querySelectorAll("button").forEach(function(el) {
-          if (el.closest("#login-overlay") || el.closest("#change-pw-mask") || el.classList.contains("tab") || el.classList.contains("product-tab") || el.classList.contains("logout-btn")) return;
+          if (el.closest("#login-overlay") || el.closest("#change-pw-mask") || el.classList.contains("tab") || el.classList.contains("product-tab") || el.classList.contains("logout-btn") || el.getAttribute("onclick") === "printCurrentDetail()" || el.getAttribute("onclick") === "exportCurrentDetailExcel()") return;
           el.disabled = true;
           el.style.opacity = "0.5";
         });
