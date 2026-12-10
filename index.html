@@ -4072,13 +4072,14 @@
     function exportStatusExcel() {
       var data = getStatusData();
       if (!data.rows.length) { alert("未有資料可匯出"); return; }
+      var fmtNum = function(n) { return (n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
       var rows = [['個人參考編號','合約產品編號','大新產品編號','票息','股票差價及股息','總數','發行日','定價日','結算日','贖回日','狀態']];
       var sumCoupon = 0, sumTotal = 0;
       data.rows.forEach(function(r) {
         sumCoupon += r.coupon; sumTotal += r.total;
-        rows.push([r.ref, r.contract, r.product, r.coupon.toFixed(2), r.diff.toFixed(2), r.total.toFixed(2), r.issue, r.final, r.maturity, r.redeem, r.status]);
+        rows.push([r.ref, r.contract, r.product, fmtNum(r.coupon), fmtNum(r.diff), fmtNum(r.total), formatDMY(r.issue), formatDMY(r.final), formatDMY(r.maturity), formatDMY(r.redeem), r.status]);
       });
-      rows.push(['合計','','',sumCoupon.toFixed(2),'',sumTotal.toFixed(2),'','','','','']);
+      rows.push(['合計','','',fmtNum(sumCoupon),'',fmtNum(sumTotal),'','','','','']);
       var csv = rows.map(function(r) { return r.map(function(c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(","); }).join("\n");
       var bom = "\uFEFF";
       var blob = new Blob([bom + csv], { type: "text/csv;charset=utf-8" });
