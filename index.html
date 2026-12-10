@@ -871,14 +871,10 @@
     <div class="card tab-panel" id="panel-status">
       <div class="card-title" style="display:flex;align-items:center;justify-content:space-between">
         <span>投資狀況表</span>
-        <div style="display:flex;align-items:center;gap:8px">
-          <button type="button" onclick="printStatus()" style="background:#5c6bc0;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:600;cursor:pointer">列印</button>
-          <button type="button" onclick="exportStatusExcel()" style="background:#43a047;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:600;cursor:pointer">匯出 Excel</button>
-          <span style="position:relative;display:flex;flex-direction:column;align-items:center;width:180px" class="admin-only">
-            <button type="button" class="btn" onclick="openStatusSettings()" style="background:#8b5e3c;color:#fff;border-color:#8b5e3c;width:100%;padding:10px 0;font-weight:600;text-align:center;display:flex;align-items:center;justify-content:center">設定</button>
-            <span style="position:absolute;top:100%;margin-top:4px;font-size:0.75rem;color:#8a7e72;text-align:center;width:100%;white-space:nowrap">狀態(新增 / 修改 / 刪除)</span>
-          </span>
-        </div>
+        <span style="position:relative;display:flex;flex-direction:column;align-items:center;width:180px" class="admin-only">
+          <button type="button" class="btn" onclick="openStatusSettings()" style="background:#8b5e3c;color:#fff;border-color:#8b5e3c;width:100%;padding:10px 0;font-weight:600;text-align:center;display:flex;align-items:center;justify-content:center">設定</button>
+          <span style="position:absolute;top:100%;margin-top:4px;font-size:0.75rem;color:#8a7e72;text-align:center;width:100%;white-space:nowrap">狀態(新增 / 修改 / 刪除)</span>
+        </span>
       </div>
       <p class="card-desc">按投資者列出各產品狀況。狀態同贖回日可以直接改。</p>
       <div class="scroll-x" id="status-view"></div>
@@ -1056,7 +1052,7 @@
           el.disabled = true;
         });
         document.querySelectorAll("button").forEach(function(el) {
-          if (el.closest("#login-overlay") || el.closest("#change-pw-mask") || el.classList.contains("tab") || el.classList.contains("product-tab") || el.classList.contains("logout-btn") || el.getAttribute("onclick") === "printCurrentDetail()" || el.getAttribute("onclick") === "exportCurrentDetailExcel()" || el.getAttribute("onclick") === "printStatus()" || el.getAttribute("onclick") === "exportStatusExcel()") return;
+          if (el.closest("#login-overlay") || el.closest("#change-pw-mask") || el.classList.contains("tab") || el.classList.contains("product-tab") || el.classList.contains("logout-btn") || el.getAttribute("onclick") === "printCurrentDetail()" || el.getAttribute("onclick") === "exportCurrentDetailExcel()") return;
           el.disabled = true;
           el.style.opacity = "0.5";
         });
@@ -3994,101 +3990,7 @@
       });
     }
 
-    function getStatusData() {
-      var items = summaryList.map(function(item, i) { return { item: item, i: i }; })
-        .filter(function(x) { return !isHidden(x.item.key); })
-        .sort(function(a, b) { return compareRef(a.item.personalRef, b.item.personalRef); });
-      var groups = {};
-      var order = [];
-      items.forEach(function(x) {
-        var invNames = String(x.item.investor || "未填投資者").split(/[、,]/).map(function(s) { return s.trim(); }).filter(Boolean);
-        invNames.forEach(function(name) {
-          if (!groups[name]) { groups[name] = []; order.push(name); }
-          groups[name].push(x);
-        });
-      });
-      if (currentUser && currentUser.role !== "admin") {
-        order = order.filter(function(name) { return name === currentUser.name; });
-      }
-      var idx = window.statusInvestorIdx || 0;
-      if (idx >= order.length) idx = 0;
-      var name = order[idx];
-      if (!name) return { name: "", rows: [] };
-      var rows = groups[name] || [];
-      var data = rows.map(function(x) {
-        var it = x.item;
-        var coupon = investorInterest(it, name);
-        if (!coupon) coupon = receivedTotal(it);
-        var delivTotal = (it.status === "已沽貨") ? deliveryTotal(it) : 0;
-        var d = it.delivery || {};
-        var ccy = d.ccy || it.currency || "HKD";
-        if (ccy === "USD" && delivTotal) delivTotal = delivTotal * 7.8;
-        var invCount = String(it.investor || "").split(/[、,]/).filter(function(s) { return s.trim(); }).length || 1;
-        var diff = delivTotal ? (delivTotal / invCount) : (Number(String(it.stockDiff || "").replace(/,/g, "")) || 0);
-        var total = coupon + diff;
-        return {
-          ref: it.personalRef || "",
-          contract: it.contractNo || "",
-          product: it.productNo || "",
-          coupon: coupon,
-          diff: diff,
-          total: total,
-          issue: it.issueDate || "",
-          final: it.finalValDate || "",
-          maturity: it.maturityDate || "",
-          redeem: it.redeemDate || "",
-          status: it.status || ""
-        };
-      });
-      return { name: name, rows: data };
-    }
-    function printStatus() {
-      var data = getStatusData();
-      if (!data.rows.length) { alert("未有資料可列印"); return; }
-      var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>投資狀況表 - ' + data.name + '</title>' +
-        '<style>body{font-family:Arial,sans-serif;margin:20px}h2{margin:0 0 12px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:6px 8px;text-align:center;font-size:12px}th{background:#f5f5f5}tr.inactive{background:#f0f0f0}.neg{color:#c62828}@media print{body{margin:0}}</style></head><body>' +
-        '<h2>投資者 : ' + data.name + '</h2><table><thead><tr>' +
-        '<th rowspan="2">個人參考編號</th><th rowspan="2">合約產品編號</th><th rowspan="2">大新產品編號</th><th rowspan="2">票息</th>' +
-        '<th colspan="2">利潤 / (虧損)</th><th rowspan="2">發行日</th><th rowspan="2">定價日</th><th rowspan="2">結算日</th><th rowspan="2">贖回日</th><th rowspan="2">狀態</th></tr>' +
-        '<tr><th>股票差價及股息</th><th>總數</th></tr></thead><tbody>';
-      var sumCoupon = 0, sumTotal = 0;
-      data.rows.forEach(function(r) {
-        sumCoupon += r.coupon; sumTotal += r.total;
-        var cls = (r.status && r.status !== "收息中") ? ' class="inactive"' : '';
-        html += '<tr' + cls + '><td>' + r.ref + '</td><td>' + r.contract + '</td><td>' + r.product + '</td>' +
-          '<td' + (r.coupon < 0 ? ' class="neg"' : '') + '>' + r.coupon.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td>' +
-          '<td>' + r.diff.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td>' +
-          '<td' + (r.total < 0 ? ' class="neg"' : '') + '>' + r.total.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td>' +
-          '<td>' + r.issue + '</td><td>' + r.final + '</td><td>' + r.maturity + '</td><td>' + r.redeem + '</td><td>' + r.status + '</td></tr>';
-      });
-      html += '<tr style="font-weight:bold"><td colspan="3">合計</td>' +
-        '<td>' + sumCoupon.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td><td></td>' +
-        '<td>' + sumTotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td><td colspan="5"></td></tr>';
-      html += '</tbody></table></body></html>';
-      var win = window.open("", "_blank");
-      win.document.write(html);
-      win.document.close();
-      win.focus();
-      setTimeout(function() { win.print(); }, 300);
-    }
-    function exportStatusExcel() {
-      var data = getStatusData();
-      if (!data.rows.length) { alert("未有資料可匯出"); return; }
-      var rows = [['個人參考編號','合約產品編號','大新產品編號','票息','股票差價及股息','總數','發行日','定價日','結算日','贖回日','狀態']];
-      var sumCoupon = 0, sumTotal = 0;
-      data.rows.forEach(function(r) {
-        sumCoupon += r.coupon; sumTotal += r.total;
-        rows.push([r.ref, r.contract, r.product, r.coupon.toFixed(2), r.diff.toFixed(2), r.total.toFixed(2), r.issue, r.final, r.maturity, r.redeem, r.status]);
-      });
-      rows.push(['合計','','',sumCoupon.toFixed(2),'',sumTotal.toFixed(2),'','','','','']);
-      var csv = rows.map(function(r) { return r.map(function(c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(","); }).join("\n");
-      var bom = "\uFEFF";
-      var blob = new Blob([bom + csv], { type: "text/csv;charset=utf-8" });
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "投資狀況表_" + data.name + "_" + new Date().toISOString().slice(0,10) + ".csv";
-      a.click();
-    }
+    function renderStatus() {
       var box = document.getElementById("status-view");
       if (!box) return;
       var items = summaryList.map(function(item, i) { return { item: item, i: i }; })
