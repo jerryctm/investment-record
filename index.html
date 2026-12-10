@@ -893,7 +893,11 @@
       <p class="card-desc" id="detail-desc">只供查看。按「修改」先可以改黃色格子，改完按「更新」儲存並返回查看。</p>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px">
         <div class="tabs" id="preview-tabs" style="margin:0"></div>
-        <button type="button" class="btn admin-only" onclick="openHidePicker()" style="background:#1f1a17;color:#fff;border-color:#1f1a17;border-radius:999px;padding:8px 18px;font-weight:600">隱藏</button>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn btn-outline" onclick="printCurrentDetail()">列印</button>
+          <button type="button" class="btn btn-outline" onclick="exportCurrentDetailExcel()">匯出 Excel</button>
+          <button type="button" class="btn admin-only" onclick="openHidePicker()" style="background:#1f1a17;color:#fff;border-color:#1f1a17;border-radius:999px;padding:8px 18px;font-weight:600">隱藏</button>
+        </div>
       </div>
       <div class="scroll-x" id="excel-view"></div>
       <div class="legend">
@@ -2948,6 +2952,46 @@
           if (item.personalRef) sbSave("product_details", item.personalRef, item);
         });
       }
+    }
+
+    function printCurrentDetail() {
+      var view = document.getElementById("excel-view");
+      if (!view || !view.innerHTML.trim()) return;
+      var rec = detailList[detailIndex];
+      var title = (rec && rec.personalRef) ? rec.personalRef : "投資明細";
+      var w = window.open("", "_blank", "width=900,height=700");
+      w.document.write('<html><head><title>' + title + '</title><style>body{font-family:system-ui,sans-serif;font-size:12px;margin:16px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:6px 8px;text-align:center}th{background:#f3eee6}@media print{body{margin:0}}</style></head><body>');
+      w.document.write('<h2 style="text-align:center;margin:0 0 12px">' + title + '</h2>');
+      w.document.write(view.innerHTML);
+      w.document.write('</body></html>');
+      w.document.close();
+      setTimeout(function() { w.print(); }, 300);
+    }
+    function exportCurrentDetailExcel() {
+      var view = document.getElementById("excel-view");
+      if (!view || !view.innerHTML.trim()) return;
+      var rec = detailList[detailIndex];
+      var title = (rec && rec.personalRef) ? rec.personalRef : "投資明細";
+      var tables = view.querySelectorAll("table");
+      var csv = "";
+      tables.forEach(function(table) {
+        var rows = table.querySelectorAll("tr");
+        rows.forEach(function(row) {
+          var cells = row.querySelectorAll("th,td");
+          var line = [];
+          cells.forEach(function(cell) {
+            var text = (cell.innerText || "").replace(/"/g, '""').replace(/\n/g, " ");
+            line.push('"' + text + '"');
+          });
+          csv += line.join(",") + "\n";
+        });
+        csv += "\n";
+      });
+      var blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = title + ".csv";
+      a.click();
     }
 
     function renderDetail() {
