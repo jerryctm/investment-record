@@ -4105,9 +4105,9 @@
       var totalRow = ws.addRow(['合計', '', '', '', '', '', '', '', '', '', '']);
       totalRow.font = { bold: true };
       totalRow.alignment = { horizontal: 'center' };
-      totalRow.getCell(4).value = { formula: 'SUM(D2:D' + lastDataRow + ')' };
+      totalRow.getCell(4).value = { formula: 'SUM(D2:D' + lastDataRow + ')', result: sumCoupon };
       totalRow.getCell(4).numFmt = '#,##0.00';
-      totalRow.getCell(6).value = { formula: 'SUM(F2:F' + lastDataRow + ')' };
+      totalRow.getCell(6).value = { formula: 'SUM(F2:F' + lastDataRow + ')', result: sumTotal };
       totalRow.getCell(6).numFmt = '#,##0.00';
       var borderThin = { style: 'thin' };
       var borderDouble = { style: 'double' };
