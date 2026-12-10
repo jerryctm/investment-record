@@ -4083,11 +4083,9 @@
         ws.addRow([r.ref, r.contract, r.product, r.coupon, r.diff, r.total, formatDMY(r.issue), formatDMY(r.final), formatDMY(r.maturity), formatDMY(r.redeem), r.status]);
       });
       var lastDataRow = data.rows.length + 1;
-      var totalRow = ws.addRow(['合計','','','','','','','','','','']);
-      // Set formulas for D and F columns
-      totalRow.getCell(4).value = { formula: 'SUM(D2:D' + lastDataRow + ')' };
+      var totalRow = ws.addRow(['合計','','',sumCoupon,'',sumTotal,'','','','','']);
+      // Set number format
       totalRow.getCell(4).numFmt = '#,##0.00';
-      totalRow.getCell(6).value = { formula: 'SUM(F2:F' + lastDataRow + ')' };
       totalRow.getCell(6).numFmt = '#,##0.00';
       // Column widths
       ws.columns = [
