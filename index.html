@@ -4077,7 +4077,7 @@
       var sumCoupon = 0, sumTotal = 0;
       data.rows.forEach(function(r) {
         sumCoupon += r.coupon; sumTotal += r.total;
-        rows.push([r.ref, r.contract, r.product, fmtNum(r.coupon), fmtNum(r.diff), fmtNum(r.total), formatDMY(r.issue), formatDMY(r.final), formatDMY(r.maturity), formatDMY(r.redeem), r.status]);
+        rows.push([r.ref, r.contract, r.product, fmtNum(r.coupon), fmtNum(r.diff), fmtNum(r.total), "\t" + formatDMY(r.issue), "\t" + formatDMY(r.final), "\t" + formatDMY(r.maturity), "\t" + formatDMY(r.redeem), r.status]);
       });
       rows.push(['合計','','',fmtNum(sumCoupon),'',fmtNum(sumTotal),'','','','','']);
       var csv = rows.map(function(r) { return r.map(function(c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(","); }).join("\n");
