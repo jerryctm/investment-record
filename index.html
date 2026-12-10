@@ -4084,6 +4084,8 @@
       }
       box.innerHTML = html;
       fixStatusStickyHeader();
+      var wrap = box.querySelector(".status-table-wrap");
+      if (wrap) wrap.scrollTop = wrap.scrollHeight;
       box.querySelectorAll(".detail-cal").forEach(function(btn) {
         btn.addEventListener("click", function(e) {
           e.preventDefault();
