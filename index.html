@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>投資產品紀錄表</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
     :root {
       --bg: #f3efe8;
@@ -4073,33 +4073,53 @@
     function exportStatusExcel() {
       var data = getStatusData();
       if (!data.rows.length) { alert("未有資料可匯出"); return; }
-      var wb = XLSX.utils.book_new();
+      var wb = new ExcelJS.Workbook();
+      var ws = wb.addWorksheet("投資狀況表");
       var headers = ['個人參考編號','合約產品編號','大新產品編號','票息','股票差價及股息','總數','發行日','定價日','結算日','贖回日','狀態'];
-      var rows = [headers];
+      ws.addRow(headers);
       var sumCoupon = 0, sumTotal = 0;
       data.rows.forEach(function(r) {
         sumCoupon += r.coupon; sumTotal += r.total;
-        rows.push([r.ref, r.contract, r.product, r.coupon, r.diff, r.total, formatDMY(r.issue), formatDMY(r.final), formatDMY(r.maturity), formatDMY(r.redeem), r.status]);
+        ws.addRow([r.ref, r.contract, r.product, r.coupon, r.diff, r.total, formatDMY(r.issue), formatDMY(r.final), formatDMY(r.maturity), formatDMY(r.redeem), r.status]);
       });
-      rows.push(['合計','','',sumCoupon,'',sumTotal,'','','','','']);
-      var ws = XLSX.utils.aoa_to_sheet(rows);
+      var lastDataRow = data.rows.length + 1;
+      var totalRow = ws.addRow(['合計','','','','','','','','','','']);
+      // Set formulas for D and F columns
+      totalRow.getCell(4).value = { formula: 'SUM(D2:D' + lastDataRow + ')' };
+      totalRow.getCell(4).numFmt = '#,##0.00';
+      totalRow.getCell(6).value = { formula: 'SUM(F2:F' + lastDataRow + ')' };
+      totalRow.getCell(6).numFmt = '#,##0.00';
       // Column widths
-      ws['!cols'] = [
-        {wch: 14}, {wch: 16}, {wch: 14}, {wch: 12}, {wch: 16}, {wch: 12}, {wch: 12}, {wch: 12}, {wch: 12}, {wch: 12}, {wch: 10}
+      ws.columns = [
+        {width: 14}, {width: 16}, {width: 14}, {width: 12}, {width: 16}, {width: 12}, {width: 12}, {width: 12}, {width: 12}, {width: 12}, {width: 10}
       ];
-      // Number format for columns D, E, F (票息, 股票差價, 總數)
-      var range = XLSX.utils.decode_range(ws['!ref']);
-      for (var R = 1; R <= range.e.r; R++) {
-        ['D','E','F'].forEach(function(C) {
-          var cell = ws[C + (R+1)];
-          if (cell && typeof cell.v === 'number') cell.z = '#,##0.00';
+      // Style all cells: center alignment, number format for D,E,F
+      ws.eachRow(function(row, rowNum) {
+        row.eachCell(function(cell, colNum) {
+          cell.alignment = { horizontal: 'center', vertical: 'middle' };
+          if (colNum >= 4 && colNum <= 6 && typeof cell.value === 'number') {
+            cell.numFmt = '#,##0.00';
+          }
         });
-      }
+      });
+      // Header bold
+      ws.getRow(1).font = { bold: true };
+      // Borders for total cells D and F
+      var totalRowNum = data.rows.length + 2;
+      var borderStyle = { style: 'thin', color: { argb: 'FF000000' } };
+      ws.getCell('D' + totalRowNum).border = { top: borderStyle, bottom: { style: 'double' }, left: borderStyle, right: borderStyle };
+      ws.getCell('F' + totalRowNum).border = { top: borderStyle, bottom: { style: 'double' }, left: borderStyle, right: borderStyle };
       // Page setup
-      ws['!pageSetup'] = { orientation: 'landscape', paperSize: 9, fitToWidth: 1, fitToHeight: 1 };
-      ws['!margins'] = { left: 0.5, right: 0.5, top: 0.5, bottom: 0.5 };
-      XLSX.utils.book_append_sheet(wb, ws, "投資狀況表");
-      XLSX.writeFile(wb, "投資狀況表_" + data.name + "_" + new Date().toISOString().slice(0,10) + ".xlsx");
+      ws.pageSetup = { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 1 };
+      ws.pageSetup.margins = { left: 0.5, right: 0.5, top: 0.5, bottom: 0.5 };
+      // Download
+      wb.xlsx.writeBuffer().then(function(buffer) {
+        var blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = "投資狀況表_" + data.name + "_" + new Date().toISOString().slice(0,10) + ".xlsx";
+        a.click();
+      });
     }
     function renderStatus() {
       var box = document.getElementById("status-view");
