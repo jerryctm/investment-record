@@ -351,13 +351,14 @@
       position: sticky;
       background: #f3eee6;
       z-index: 3;
-      box-shadow: 0 1px 0 #e6dfd4;
+      padding: 5px 6px;
+      line-height: 1.2;
     }
     .status-table-wrap table.summary thead tr:first-child th {
       top: 0;
     }
     .status-table-wrap table.summary thead tr:nth-child(2) th {
-      top: 36px;
+      top: 26px;
     }
     .status-table-wrap table.summary tfoot td {
       position: sticky;
@@ -3915,6 +3916,17 @@
       persistSummary();
       renderStatus();
     }
+    function fixStatusStickyHeader() {
+      var thead = document.querySelector(".status-table-wrap thead");
+      if (!thead) return;
+      var firstRow = thead.querySelector("tr:first-child");
+      if (!firstRow) return;
+      var h = firstRow.getBoundingClientRect().height;
+      thead.querySelectorAll("tr:nth-child(2) th").forEach(function(th) {
+        th.style.top = h + "px";
+      });
+    }
+
     function renderStatus() {
       var box = document.getElementById("status-view");
       if (!box) return;
@@ -4071,6 +4083,7 @@
         html += '</table></div>';
       }
       box.innerHTML = html;
+      fixStatusStickyHeader();
       box.querySelectorAll(".detail-cal").forEach(function(btn) {
         btn.addEventListener("click", function(e) {
           e.preventDefault();
