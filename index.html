@@ -1040,7 +1040,7 @@
     }
     function applyViewerMode() {
       document.querySelectorAll("input, select, textarea").forEach(function(el) {
-          if (el.closest("#login-overlay") || el.closest("#change-pw-mask")) return;
+          if (el.closest("#login-overlay") || el.closest("#change-pw-mask") || el.id === "summary-stock-filter") return;
           el.disabled = true;
         });
         document.querySelectorAll("button").forEach(function(el) {
