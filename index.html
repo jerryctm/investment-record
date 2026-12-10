@@ -323,7 +323,50 @@
     }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
-    .summary-block { margin-bottom: 28px; }
+    .status-table-wrap {
+      max-height: 540px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid #e6dfd4;
+      border-radius: 6px;
+      background: #fff;
+    }
+    .status-table-wrap::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    .status-table-wrap::-webkit-scrollbar-thumb {
+      background: #c8bba8;
+      border-radius: 5px;
+    }
+    .status-table-wrap::-webkit-scrollbar-track {
+      background: #f7f4ef;
+    }
+    .status-table-wrap table.summary {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .status-table-wrap table.summary thead th {
+      position: sticky;
+      background: #f3eee6;
+      z-index: 3;
+      box-shadow: 0 1px 0 #e6dfd4;
+    }
+    .status-table-wrap table.summary thead tr:first-child th {
+      top: 0;
+    }
+    .status-table-wrap table.summary thead tr:nth-child(2) th {
+      top: 36px;
+    }
+    .status-table-wrap table.summary tfoot td {
+      position: sticky;
+      bottom: 0;
+      background: #faf8f4;
+      z-index: 2;
+      box-shadow: 0 -1px 0 #e6dfd4;
+      font-weight: 600;
+    }
     .summary-block.summary-inactive table.summary td,
     .summary-block.summary-inactive table.summary th { background: #f0f0f0; }
     .summary-investor { font-weight: 600; margin: 0; }
@@ -3907,11 +3950,11 @@
         var total = rows.reduce(function(s, x) { return s + receivedTotal(x.item); }, 0);
         var ccy = rows[0].item.currency || "HKD";
         html += '<div class="summary-block"><div class="summary-head"><div class="summary-investor">投資者 : ' + esc(name) + '</div></div>';
-        html += '<table class="summary"><tr>' +
+        html += '<div class="status-table-wrap"><table class="summary"><thead><tr>' +
           '<th rowspan="2">個人參考編號</th><th rowspan="2">合約產品編號</th><th rowspan="2">大新產品編號</th><th rowspan="2">票息</th>' +
           '<th colspan="2">利潤 / <span class="pct-red">(虧損)</span></th>' +
           '<th rowspan="2">發行日</th><th rowspan="2">定價日</th><th rowspan="2">結算日</th><th rowspan="2">贖回日</th><th rowspan="2">狀態</th></tr>' +
-          '<tr><th>股票差價及股息</th><th>總數</th></tr>';
+          '<tr><th>股票差價及股息</th><th>總數</th></tr></thead><tbody>';
         var sumCoupon = 0, sumTotal = 0;
         rows.forEach(function(x) {
           var it = x.item;
@@ -3937,8 +3980,8 @@
               STATUS_OPTIONS.map(function(s) { return '<option value="' + s + '"' + (it.status === s ? " selected" : "") + '>' + s + '</option>'; }).join("") +
             '</select></td></tr>';
         });
-        html += '<tr class="total-row"><td colspan="3" class="right">合計</td><td>' + sumCoupon.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td><td></td><td>' + sumTotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td><td colspan="5"></td></tr>';
-        html += '</table></div>';
+        html += '</tbody><tfoot><tr class="total-row"><td colspan="3" class="right">合計</td><td>' + sumCoupon.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td><td></td><td>' + sumTotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td><td colspan="5"></td></tr></tfoot>';
+        html += '</table></div></div>';
       }
       var delivered = items.filter(function(x) {
         if (x.item.status !== "已接貨") return false;
