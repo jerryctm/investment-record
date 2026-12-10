@@ -635,6 +635,7 @@
 
     <!-- Panel 1: 基本資料 -->
     <div class="card tab-panel active" id="panel-basic">
+      <div id="project-title" style="font-size:1.1rem;font-weight:600;margin-bottom:8px;color:#1f1a17">FCN (Short Put)</div>
       <div class="card-title" style="display:flex;align-items:center;justify-content:space-between">
         <span>填寫基本資料</span>
         <div style="display:flex;align-items:center;gap:8px">
@@ -2180,6 +2181,8 @@
         applyState(saved[project]);
         updateDisplay();
       }
+      var titleEl = document.getElementById("project-title");
+      if (titleEl) titleEl.textContent = (name === "covercall") ? "FCN (Cover Call)" : "FCN (Short Put)";
       applyProjectChrome();
       previewId = project;
       switchTab("basic");
