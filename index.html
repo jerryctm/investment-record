@@ -882,9 +882,12 @@
     <div class="card tab-panel" id="panel-summary">
       <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
         <span>投資總覽表</span>
-        <select id="summary-stock-filter" onchange="renderSummary()" style="padding:8px 12px;border:1px solid #ddd5c8;border-radius:8px;background:#fff;min-width:140px">
-          <option value="">全部股票</option>
-        </select>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:0.9rem;color:#5c534a">項目股票篩選</span>
+          <select id="summary-stock-filter" onchange="renderSummary()" style="padding:8px 12px;border:1px solid #ddd5c8;border-radius:8px;background:#fff;min-width:140px">
+            <option value="">全部股票</option>
+          </select>
+        </div>
       </div>
       <p class="card-desc">每加入一個投資產品，下面就多一隻。即日收市價跟 AA Stocks 即時報價自動填入，亦可手動更改，百分比會自動計算。</p>
       <div class="scroll-x" id="summary-view"></div>
