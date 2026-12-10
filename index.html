@@ -4076,41 +4076,50 @@
       var wb = new ExcelJS.Workbook();
       var ws = wb.addWorksheet("投資狀況表");
       var headers = ['個人參考編號','合約產品編號','大新產品編號','票息','股票差價及股息','總數','發行日','定價日','結算日','贖回日','狀態'];
-      ws.addRow(headers);
+      var headerRow = ws.addRow(headers);
+      headerRow.font = { bold: true };
+      headerRow.alignment = { horizontal: 'center' };
       var sumCoupon = 0, sumTotal = 0;
       data.rows.forEach(function(r) {
-        sumCoupon += r.coupon; sumTotal += r.total;
-        ws.addRow([r.ref, r.contract, r.product, r.coupon, r.diff, r.total, formatDMY(r.issue), formatDMY(r.final), formatDMY(r.maturity), formatDMY(r.redeem), r.status]);
+        sumCoupon += r.coupon || 0;
+        sumTotal += r.total || 0;
+        var row = ws.addRow([
+          r.ref || '',
+          r.contract || '',
+          r.product || '',
+          r.coupon || 0,
+          r.diff || 0,
+          r.total || 0,
+          formatDMY(r.issue) || '',
+          formatDMY(r.final) || '',
+          formatDMY(r.maturity) || '',
+          formatDMY(r.redeem) || '',
+          r.status || ''
+        ]);
+        row.alignment = { horizontal: 'center' };
+        row.getCell(4).numFmt = '#,##0.00';
+        row.getCell(5).numFmt = '#,##0.00';
+        row.getCell(6).numFmt = '#,##0.00';
       });
-      var lastDataRow = data.rows.length + 1;
-      var totalRow = ws.addRow(['合計','','',sumCoupon,'',sumTotal,'','','','','']);
-      // Set number format
+      var totalRow = ws.addRow(['合計', '', '', sumCoupon, '', sumTotal, '', '', '', '', '']);
+      totalRow.font = { bold: true };
+      totalRow.alignment = { horizontal: 'center' };
       totalRow.getCell(4).numFmt = '#,##0.00';
       totalRow.getCell(6).numFmt = '#,##0.00';
-      // Column widths
+      var borderThin = { style: 'thin' };
+      var borderDouble = { style: 'double' };
+      totalRow.getCell(4).border = { top: borderThin, bottom: borderDouble };
+      totalRow.getCell(6).border = { top: borderThin, bottom: borderDouble };
       ws.columns = [
-        {width: 14}, {width: 16}, {width: 14}, {width: 12}, {width: 16}, {width: 12}, {width: 12}, {width: 12}, {width: 12}, {width: 12}, {width: 10}
+        { width: 14 }, { width: 16 }, { width: 14 }, { width: 12 },
+        { width: 16 }, { width: 12 }, { width: 12 }, { width: 12 },
+        { width: 12 }, { width: 12 }, { width: 10 }
       ];
-      // Style all cells: center alignment, number format for D,E,F
-      ws.eachRow(function(row, rowNum) {
-        row.eachCell(function(cell, colNum) {
-          cell.alignment = { horizontal: 'center', vertical: 'middle' };
-          if (colNum >= 4 && colNum <= 6 && typeof cell.value === 'number') {
-            cell.numFmt = '#,##0.00';
-          }
-        });
-      });
-      // Header bold
-      ws.getRow(1).font = { bold: true };
-      // Borders for total cells D and F
-      var totalRowNum = data.rows.length + 2;
-      var borderStyle = { style: 'thin', color: { argb: 'FF000000' } };
-      ws.getCell('D' + totalRowNum).border = { top: borderStyle, bottom: { style: 'double' }, left: borderStyle, right: borderStyle };
-      ws.getCell('F' + totalRowNum).border = { top: borderStyle, bottom: { style: 'double' }, left: borderStyle, right: borderStyle };
-      // Page setup
-      ws.pageSetup = { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 1 };
-      ws.pageSetup.margins = { left: 0.5, right: 0.5, top: 0.5, bottom: 0.5 };
-      // Download
+      ws.pageSetup.orientation = 'landscape';
+      ws.pageSetup.paperSize = 9;
+      ws.pageSetup.fitToPage = true;
+      ws.pageSetup.fitToWidth = 1;
+      ws.pageSetup.fitToHeight = 1;
       wb.xlsx.writeBuffer().then(function(buffer) {
         var blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         var a = document.createElement('a');
