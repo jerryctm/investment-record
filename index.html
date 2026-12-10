@@ -887,21 +887,17 @@
     <!-- Preview -->
     <div class="card tab-panel" id="panel-preview">
       <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-  <span>投資明細表</span>
-  <div style="display:flex;align-items:center;gap:8px">
-    <button type="button" onclick="printCurrentDetail()" style="background:#5c6bc0;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:600;cursor:pointer">列印</button>
-    <button type="button" onclick="exportCurrentDetailExcel()" style="background:#43a047;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:600;cursor:pointer">匯出 Excel</button>
-    <span id="detail-actions"></span>
-  </div>
-</div>
+        <span>投資明細表</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button type="button" onclick="printCurrentDetail()" style="background:#5c6bc0;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:600;cursor:pointer">列印</button>
+          <button type="button" onclick="exportCurrentDetailExcel()" style="background:#43a047;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:600;cursor:pointer">匯出 Excel</button>
+          <span id="detail-actions"></span>
+        </div>
+      </div>
       <p class="card-desc" id="detail-desc">只供查看。按「修改」先可以改黃色格子，改完按「更新」儲存並返回查看。</p>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px">
         <div class="tabs" id="preview-tabs" style="margin:0"></div>
-        <div style="display:flex;gap:8px">
-          <button type="button" class="btn btn-outline" onclick="printCurrentDetail()">列印</button>
-          <button type="button" class="btn btn-outline" onclick="exportCurrentDetailExcel()">匯出 Excel</button>
-          <button type="button" class="btn admin-only" onclick="openHidePicker()" style="background:#1f1a17;color:#fff;border-color:#1f1a17;border-radius:999px;padding:8px 18px;font-weight:600">隱藏</button>
-        </div>
+        <button type="button" class="btn admin-only" onclick="openHidePicker()" style="background:#1f1a17;color:#fff;border-color:#1f1a17;border-radius:999px;padding:8px 18px;font-weight:600">隱藏</button>
       </div>
       <div class="scroll-x" id="excel-view"></div>
       <div class="legend">
