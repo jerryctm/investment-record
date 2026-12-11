@@ -2999,7 +2999,20 @@
       w.document.write('<html><head><title>' + title + '</title><style>body{font-family:system-ui,sans-serif;font-size:12px;margin:16px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:6px 8px;text-align:center}th{background:#f3eee6}@media print{body{margin:0}}</style></head><body>');
       w.document.write('<h2 style="text-align:center;margin:0 0 12px">' + title + '</h2>');
       w.document.write(view.innerHTML);
-      w.document.write('</body></html>');
+      w.document.write('  <div id="filter-float-btn" style="display:none;position:fixed;bottom:20px;right:20px;z-index:200">
+    <button type="button" onclick="toggleFilterPopup()" style="background:#1e2a3a;color:#fff;border:none;padding:12px 20px;border-radius:50px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.2)">篩選</button>
+  </div>
+  <div id="filter-popup" style="display:none;position:fixed;bottom:80px;right:20px;z-index:200;background:#fff;border-radius:12px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,0.15);min-width:240px">
+    <div style="margin-bottom:12px">
+      <div style="font-size:0.85rem;color:#666;margin-bottom:4px">項目股票篩選</div>
+      <select id="float-stock-filter" onchange="syncFilter('stock')" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></select>
+    </div>
+    <div>
+      <div style="font-size:0.85rem;color:#666;margin-bottom:4px">追蹤股票篩選</div>
+      <select id="float-track-filter" onchange="syncFilter('track')" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></select>
+    </div>
+  </div>
+</body></html>');
       w.document.close();
       setTimeout(function() { w.print(); }, 300);
     }
@@ -4075,7 +4088,20 @@
       html += '<tr style="font-weight:bold"><td colspan="3">合計</td>' +
         '<td>' + sumCoupon.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td><td></td>' +
         '<td>' + sumTotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td><td colspan="5"></td></tr>';
-      html += '</tbody></table></body></html>';
+      html += '</tbody></table>  <div id="filter-float-btn" style="display:none;position:fixed;bottom:20px;right:20px;z-index:200">
+    <button type="button" onclick="toggleFilterPopup()" style="background:#1e2a3a;color:#fff;border:none;padding:12px 20px;border-radius:50px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.2)">篩選</button>
+  </div>
+  <div id="filter-popup" style="display:none;position:fixed;bottom:80px;right:20px;z-index:200;background:#fff;border-radius:12px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,0.15);min-width:240px">
+    <div style="margin-bottom:12px">
+      <div style="font-size:0.85rem;color:#666;margin-bottom:4px">項目股票篩選</div>
+      <select id="float-stock-filter" onchange="syncFilter('stock')" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></select>
+    </div>
+    <div>
+      <div style="font-size:0.85rem;color:#666;margin-bottom:4px">追蹤股票篩選</div>
+      <select id="float-track-filter" onchange="syncFilter('track')" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></select>
+    </div>
+  </div>
+</body></html>';
       var win = window.open("", "_blank");
       win.document.write(html);
       win.document.close();
@@ -4902,6 +4928,45 @@
       input.addEventListener("blur", save);
     }
 
+    // Floating filter button
+    var filterPopupOpen = false;
+    function toggleFilterPopup() {
+      filterPopupOpen = !filterPopupOpen;
+      document.getElementById("filter-popup").style.display = filterPopupOpen ? "block" : "none";
+      if (filterPopupOpen) syncFilterOptions();
+    }
+    function syncFilterOptions() {
+      var stockSel = document.getElementById("summary-stock-filter");
+      var trackSel = document.getElementById("summary-track-filter");
+      var floatStock = document.getElementById("float-stock-filter");
+      var floatTrack = document.getElementById("float-track-filter");
+      if (stockSel && floatStock) {
+        floatStock.innerHTML = stockSel.innerHTML;
+        floatStock.value = stockSel.value;
+      }
+      if (trackSel && floatTrack) {
+        floatTrack.innerHTML = trackSel.innerHTML;
+        floatTrack.value = trackSel.value;
+      }
+    }
+    function syncFilter(type) {
+      var floatSel = document.getElementById(type === "stock" ? "float-stock-filter" : "float-track-filter");
+      var mainSel = document.getElementById(type === "stock" ? "summary-stock-filter" : "summary-track-filter");
+      if (floatSel && mainSel) {
+        mainSel.value = floatSel.value;
+        renderSummary();
+      }
+    }
+    window.addEventListener("scroll", function() {
+      var btn = document.getElementById("filter-float-btn");
+      var summaryPanel = document.getElementById("panel-summary");
+      if (btn && summaryPanel && summaryPanel.classList.contains("active")) {
+        btn.style.display = window.scrollY > 200 ? "block" : "none";
+      } else if (btn) {
+        btn.style.display = "none";
+      }
+    });
+
     // Init
     bindDatePickers();
     applySettings();
@@ -4959,6 +5024,19 @@
         <button type="button" class="btn btn-outline" id="confirm-no">取消</button>
         <button type="button" class="btn btn-danger" id="confirm-yes">確定刪除</button>
       </div>
+    </div>
+  </div>
+  <div id="filter-float-btn" style="display:none;position:fixed;bottom:20px;right:20px;z-index:200">
+    <button type="button" onclick="toggleFilterPopup()" style="background:#1e2a3a;color:#fff;border:none;padding:12px 20px;border-radius:50px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.2)">篩選</button>
+  </div>
+  <div id="filter-popup" style="display:none;position:fixed;bottom:80px;right:20px;z-index:200;background:#fff;border-radius:12px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,0.15);min-width:240px">
+    <div style="margin-bottom:12px">
+      <div style="font-size:0.85rem;color:#666;margin-bottom:4px">項目股票篩選</div>
+      <select id="float-stock-filter" onchange="syncFilter('stock')" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></select>
+    </div>
+    <div>
+      <div style="font-size:0.85rem;color:#666;margin-bottom:4px">追蹤股票篩選</div>
+      <select id="float-track-filter" onchange="syncFilter('track')" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px"></select>
     </div>
   </div>
 </body>
