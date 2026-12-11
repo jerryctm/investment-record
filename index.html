@@ -1770,7 +1770,11 @@
     }
 
     
+    var tabScrollPos = {};
     function switchTab(name) {
+      // Save current scroll position
+      var currentTab = document.querySelector(".product-tab.active");
+      if (currentTab) tabScrollPos[currentTab.id] = window.scrollY;
       document.querySelectorAll("#sub-tabs .tab").forEach(t => {
         t.classList.toggle("active", t.dataset.tab === name);
       });
@@ -1799,7 +1803,14 @@
       }
       if (name === "preview" && typeof renderDetail === "function") renderDetail();
       if (name === "status" && typeof renderStatus === "function") renderStatus();
-      if (name === "summary") window.scrollTo(0, document.body.scrollHeight);
+      var tabId = "proj-" + name;
+      if (name === "summary") {
+        setTimeout(function() { window.scrollTo(0, document.body.scrollHeight); }, 50);
+      } else if (tabScrollPos[tabId] !== undefined) {
+        setTimeout(function() { window.scrollTo(0, tabScrollPos[tabId]); }, 50);
+      } else {
+        window.scrollTo(0, 0);
+      }
     }
 
     var editingStockIdx = -1;
