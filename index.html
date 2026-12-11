@@ -3488,7 +3488,30 @@
       try { localStorage.setItem("fcn_deleted", JSON.stringify(deletedKeys)); } catch (e) {}
     }
     function ensureSeedRecords() {
-      return;
+      try {
+        var ss = localStorage.getItem("fcn_summary_v2");
+        if (!ss || ss === "[]" || ss === "null") {
+          summaryList = JSON.parse(JSON.stringify(SEED_SUMMARY));
+          localStorage.setItem("fcn_summary_v2", JSON.stringify(summaryList));
+        } else {
+          var parsed = JSON.parse(ss);
+          if (parsed && parsed.length) summaryList = parsed;
+        }
+      } catch (e) {
+        summaryList = JSON.parse(JSON.stringify(SEED_SUMMARY));
+      }
+      try {
+        var ds = localStorage.getItem("fcn_detail_v2");
+        if (!ds || ds === "[]" || ds === "null") {
+          detailList = JSON.parse(JSON.stringify(SEED_DETAIL));
+          localStorage.setItem("fcn_detail_v2", JSON.stringify(detailList));
+        } else {
+          var parsed = JSON.parse(ds);
+          if (parsed && parsed.length) detailList = parsed;
+        }
+      } catch (e) {
+        detailList = JSON.parse(JSON.stringify(SEED_DETAIL));
+      }
     }
     function esc(v) {
       return String(v == null ? "" : v)
