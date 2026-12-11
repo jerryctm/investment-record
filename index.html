@@ -4366,7 +4366,7 @@
           if (!filterCode) return true;
           return (x.item.stocks || []).some(function(s) { return s.code === filterCode; });
         })
-        .sort(function(a, b) { return compareRef(b.item.personalRef, a.item.personalRef); })
+        .sort(function(a, b) { return compareRef(a.item.personalRef, b.item.personalRef); })
         .forEach(function(x) {
         var item = x.item, i = x.i;
         var amt = item.currency ? (item.currency + " ") : "";
