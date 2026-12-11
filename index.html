@@ -4930,6 +4930,14 @@
         btn.style.display = window.scrollY > 200 ? "block" : "none";
       } else if (btn) btn.style.display = "none";
     });
+    document.addEventListener("click", function(e) {
+      var popup = document.getElementById("filter-popup");
+      var btn = document.getElementById("filter-float-btn");
+      if (filterPopupOpen && popup && btn && !popup.contains(e.target) && !btn.contains(e.target)) {
+        filterPopupOpen = false;
+        popup.style.display = "none";
+      }
+    });
 
     // Init
     bindDatePickers();
