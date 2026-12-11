@@ -1055,11 +1055,11 @@
     }
     function applyViewerMode() {
       document.querySelectorAll("input, select, textarea").forEach(function(el) {
-          if (el.closest("#login-overlay") || el.closest("#change-pw-mask") || el.id === "summary-stock-filter" || el.id === "summary-track-filter") return;
+          if (el.closest("#login-overlay") || el.closest("#change-pw-mask") || el.closest("#filter-popup") || el.id === "summary-stock-filter" || el.id === "summary-track-filter") return;
           el.disabled = true;
         });
         document.querySelectorAll("button").forEach(function(el) {
-          if (el.closest("#login-overlay") || el.closest("#change-pw-mask") || el.classList.contains("tab") || el.classList.contains("product-tab") || el.classList.contains("logout-btn") || el.getAttribute("onclick") === "printCurrentDetail()" || el.getAttribute("onclick") === "exportCurrentDetailExcel()" || el.getAttribute("onclick") === "printStatus()" || el.getAttribute("onclick") === "exportStatusExcel()") return;
+          if (el.closest("#login-overlay") || el.closest("#change-pw-mask") || el.closest("#filter-float-btn") || el.closest("#filter-popup") || el.classList.contains("tab") || el.classList.contains("product-tab") || el.classList.contains("logout-btn") || el.getAttribute("onclick") === "printCurrentDetail()" || el.getAttribute("onclick") === "exportCurrentDetailExcel()" || el.getAttribute("onclick") === "printStatus()" || el.getAttribute("onclick") === "exportStatusExcel()" || el.getAttribute("onclick") === "toggleFilterPopup()") return;
           el.disabled = true;
           el.style.opacity = "0.5";
         });
