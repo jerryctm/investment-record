@@ -1103,6 +1103,7 @@
           if (parsed && parsed.length) detailList = parsed;
         }
       } catch (e) {}
+      if (typeof reconcileMissingSummaryFromDetail === "function") reconcileMissingSummaryFromDetail();
       if (typeof renderSummary === "function") renderSummary();
       if (typeof renderStatus === "function") renderStatus();
       if (typeof renderDetail === "function") renderDetail();
@@ -1206,6 +1207,7 @@
           detailList = details;
           try { localStorage.setItem("fcn_detail", JSON.stringify(detailList)); } catch (e) {}
         }
+        if (typeof reconcileMissingSummaryFromDetail === "function") reconcileMissingSummaryFromDetail();
         // Re-render
         if (typeof renderSummary === "function") renderSummary();
         if (typeof renderStatus === "function") renderStatus();
@@ -2857,13 +2859,74 @@
     function saveDetailField(field, value) {
       applyDetailField(field, value);
     }
+    function buildSummaryItemFromDetail(rec) {
+      var st = rec.state || {};
+      var cover = !!rec.cover;
+      var koInput = Number(st.koMult) || 100;
+      var strikeInput = Number(st.strikeMult) || 0;
+      var koMult = koInput / 100;
+      var strikeMult = strikeInput / 100;
+      var amount = Number(String(st.amount || "").replace(/,/g, "")) || 0;
+      var stocks = (st.stocks || []).filter(function(s) { return s && (s.name || s.code || s.price); });
+      if (!stocks.length) stocks = [{ name: "", code: "", price: "", ccy: "HKD" }];
+      var personalRef = st.personalRef || rec.personalRef || "";
+      var contractNo = st.contractNo || "";
+      var key = rec.key || ((cover ? "cover:" : "put:") + contractNo + "|" + personalRef);
+      return {
+        key: key,
+        investor: st.investor || "",
+        personalRef: personalRef,
+        contractNo: contractNo,
+        productNo: st.productNo || "",
+        currency: st.currency || "HKD",
+        amount: amount,
+        productType: cover ? "Cover Call" : "Short Put",
+        couponRate: st.couponRate || "",
+        guarantee: cover ? "N/A" : (st.guaranteePeriod || st.guarantee || ""),
+        tenor: st.tenor || "",
+        tradeDate: st.tradeDate || "",
+        issueDate: st.issueDate || "",
+        finalValDate: st.finalValDate || "",
+        maturityDate: st.maturityDate || "",
+        investorAmounts: st.investorAmounts || {},
+        koPct: koInput,
+        strikePct: strikeInput,
+        stocks: stocks.map(function(s) {
+          var price = Number(String(s.price || "").replace(/,/g, "")) || 0;
+          var ko = s.ko != null && s.ko !== "" ? Number(String(s.ko).replace(/,/g, "")) : round4(price * koMult);
+          var strike = s.strike != null && s.strike !== "" ? Number(String(s.strike).replace(/,/g, "")) : round4(price * strikeMult);
+          return {
+            code: s.code || "",
+            name: s.name || "",
+            ccy: s.ccy || "HKD",
+            price: price,
+            ko: ko,
+            strike: strike,
+            spot: s.spot || "",
+            dps: s.dps || ""
+          };
+        })
+      };
+    }
     function syncDetailToSummary(rec) {
+      if (!rec) return;
       var st = rec.state || {};
       var item = summaryList.find(function(x) { return x.key === rec.key; });
+      if (!item && st.personalRef) {
+        item = summaryList.find(function(x) { return x.personalRef === st.personalRef || x.personalRef === rec.personalRef; });
+      }
       if (!item && st.contractNo) {
         item = summaryList.find(function(x) { return x.contractNo === st.contractNo; });
       }
-      if (!item) return;
+      if (!item) {
+        // 明細有、總覽冇：自動補入 summary，之後投資狀況表都會有
+        item = buildSummaryItemFromDetail(rec);
+        summaryList.push(item);
+        persistSummary();
+        if (typeof renderStatus === "function") renderStatus();
+        if (document.getElementById("panel-summary") && document.getElementById("panel-summary").classList.contains("active")) renderSummary();
+        return;
+      }
       var newRef = st.personalRef || item.personalRef;
       if (newRef && newRef !== item.personalRef) {
         item.personalRef = newRef;
@@ -2882,25 +2945,55 @@
       item.maturityDate = st.maturityDate || item.maturityDate;
       item.tenor = st.tenor || item.tenor;
       item.guarantee = st.guaranteePeriod || item.guarantee;
+      if (st.investorAmounts) item.investorAmounts = st.investorAmounts;
       if (st.koMult) item.koPct = Number(st.koMult) || item.koPct;
       if (st.strikeMult) item.strikePct = Number(st.strikeMult) || item.strikePct;
       if (st.stocks && st.stocks.length) {
         item.stocks = st.stocks.map(function(s, i) {
           var old = (item.stocks || [])[i] || {};
+          var price = Number(String(s.price != null ? s.price : old.price || "").replace(/,/g, "")) || 0;
+          var koInput = Number(st.koMult) || item.koPct || 100;
+          var strikeInput = Number(st.strikeMult) || item.strikePct || 0;
           return {
             code: s.code || old.code || "",
             name: s.name || old.name || "",
             ccy: s.ccy || old.ccy || "HKD",
-            price: s.price || old.price || "",
-            ko: s.ko || old.ko || "",
-            strike: s.strike || old.strike || "",
-            spot: old.spot || "",
-            dps: old.dps || ""
+            price: price || old.price || "",
+            ko: s.ko != null && s.ko !== "" ? s.ko : (price ? round4(price * (koInput / 100)) : (old.ko || "")),
+            strike: s.strike != null && s.strike !== "" ? s.strike : (price ? round4(price * (strikeInput / 100)) : (old.strike || "")),
+            spot: s.spot || old.spot || "",
+            dps: s.dps || old.dps || ""
           };
         });
       }
       persistSummary();
+      if (typeof renderStatus === "function") renderStatus();
       if (document.getElementById("panel-summary") && document.getElementById("panel-summary").classList.contains("active")) renderSummary();
+    }
+    // 明細有、總覽冇：載入或刷新時一次過補齊，避免 B030 類情況再出現
+    function reconcileMissingSummaryFromDetail() {
+      if (!detailList || !detailList.length) return 0;
+      var added = 0;
+      detailList.forEach(function(rec) {
+        if (!rec) return;
+        var st = rec.state || {};
+        var ref = st.personalRef || rec.personalRef || "";
+        var found = summaryList.find(function(x) {
+          return (rec.key && x.key === rec.key) ||
+            (ref && x.personalRef === ref) ||
+            (st.contractNo && x.contractNo === st.contractNo && (!ref || x.personalRef === ref));
+        });
+        if (!found) {
+          summaryList.push(buildSummaryItemFromDetail(rec));
+          added++;
+        }
+      });
+      if (added) {
+        persistSummary();
+        if (typeof renderSummary === "function") renderSummary();
+        if (typeof renderStatus === "function") renderStatus();
+      }
+      return added;
     }
 
     var detailList = [];
