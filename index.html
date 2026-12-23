@@ -2358,7 +2358,7 @@
               cells += names.map(function(n) {
                 var v = Number(String(amounts[n]).replace(/,/g, "")) || 0;
                 return '<td class="input-cell" style="text-align:center;padding:6px 10px">' +
-                '<strong>' + esc(n) + '</strong><br>HKD ' + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
+                '<strong>' + esc(n) + '</strong><br>' + esc(currency || "HKD") + ' ' + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
                 '</td>';
               }).join("");
             } else {
